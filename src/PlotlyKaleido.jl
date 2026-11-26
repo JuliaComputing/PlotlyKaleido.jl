@@ -9,10 +9,19 @@ export savefig
 
 #-----------------------------------------------------------------------------# Windows Fallback
 
-const FALLBACK_DIR = @static if Sys.iswindows()
-    artifact"Kaleido_fallback"
-else
-    ""
+"""
+The directory of the Kaleido 0.1.0 artifact that [`get_base_cmd`](@ref) runs on
+Windows when the fallback is enabled.
+
+It is looked up on every call, so that a precompiled copy of this package finds
+the artifact in the depot of the machine it runs on.
+"""
+function fallback_dir()
+    return @static if Sys.iswindows()
+        artifact"Kaleido_fallback"
+    else
+        ""
+    end
 end
 
 get_kaleido_version() = read(joinpath(Kaleido_jll.artifact_dir, "version"), String)
@@ -91,7 +100,7 @@ end
 function get_base_cmd()
     cmd = if should_try_fallback() && USE_KALEIDO_FALLBACK[]
         # For the fallback we don't fully reproduce the jll machinery as this is much simpler and should work fine for kaleido specifically on windows.
-        dir = FALLBACK_DIR
+        dir = fallback_dir()
         Cmd(`$(joinpath(dir, "bin", "kaleido.exe"))`; dir)
     else
         dir = Kaleido_jll.artifact_dir
